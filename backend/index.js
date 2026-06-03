@@ -108,17 +108,24 @@ app.post('/api/requests', (req, res) => {
 // 3. Get Requests (Different filters based on user role handled by client or server)
 app.get('/api/requests', (req, res) => {
     const patientId = req.query.patientId;
+    const nurseId = req.query.nurseId;
 
+    // Filter large payload to prevent massive memory usage.
     let query = `
         SELECT r.*, CASE WHEN r.status = 'confirmed' THEN u.phone ELSE NULL END as patientPhone
         FROM requests r
         JOIN users u ON r.patientId = u.id
+        WHERE 1=1
     `;
     let params = [];
 
     if (patientId) {
-        query += ` WHERE r.patientId = ?`;
+        query += ` AND r.patientId = ?`;
         params.push(patientId);
+    } else if (nurseId) {
+        // Only fetch relevant requests for nurses to reduce payload size significantly.
+        query += ` AND (r.nurseId = ? OR r.status = 'paid')`;
+        params.push(nurseId);
     }
 
     db.all(query, params, (err, rows) => {
