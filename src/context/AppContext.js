@@ -29,8 +29,12 @@ export const AppProvider = ({ children }) => {
       let url = `${API_URL}/requests`;
       // If patient, only fetch their requests. If nurse, fetch all.
       // In a real app, backend should handle role-based filtering based on auth token.
-      if (currentUser && currentUser.role === 'patient') {
-        url += `?patientId=${currentUser.id}`;
+      if (currentUser) {
+        if (currentUser.role === 'patient') {
+          url += `?patientId=${currentUser.id}`;
+        } else if (currentUser.role === 'nurse') {
+          url += `?nurseId=${currentUser.id}`;
+        }
       }
       const response = await fetch(url);
       const data = await response.json();
