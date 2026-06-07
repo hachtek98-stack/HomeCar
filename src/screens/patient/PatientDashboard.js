@@ -38,7 +38,12 @@ export default function PatientDashboard() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Bonjour, {user.name}</Text>
-        <TouchableOpacity onPress={logout}>
+        <TouchableOpacity
+          onPress={logout}
+          accessibilityRole="button"
+          accessibilityLabel="Déconnexion"
+          accessibilityHint="Vous déconnecte de votre compte patient"
+        >
           <Text style={styles.logout}>Déconnexion</Text>
         </TouchableOpacity>
       </View>
