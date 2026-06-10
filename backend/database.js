@@ -32,6 +32,11 @@ const db = new sqlite3.Database(dbPath, (err) => {
             FOREIGN KEY(nurseId) REFERENCES users(id)
         )`);
 
+        // Add indices to optimize queries (especially those checking status/nurseId to avoid full table scans of base64 images)
+        db.run(`CREATE INDEX IF NOT EXISTS idx_requests_patientId ON requests(patientId)`);
+        db.run(`CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status)`);
+        db.run(`CREATE INDEX IF NOT EXISTS idx_requests_nurseId ON requests(nurseId)`);
+
         // Insert some dummy users if none exist
         db.get("SELECT count(*) as count FROM users", (err, row) => {
             if (row && row.count === 0) {
