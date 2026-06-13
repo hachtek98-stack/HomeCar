@@ -108,6 +108,7 @@ app.post('/api/requests', (req, res) => {
 // 3. Get Requests (Different filters based on user role handled by client or server)
 app.get('/api/requests', (req, res) => {
     const patientId = req.query.patientId;
+    const nurseId = req.query.nurseId;
 
     let query = `
         SELECT r.*, CASE WHEN r.status = 'confirmed' THEN u.phone ELSE NULL END as patientPhone
@@ -115,10 +116,18 @@ app.get('/api/requests', (req, res) => {
         JOIN users u ON r.patientId = u.id
     `;
     let params = [];
+    let conditions = [];
 
     if (patientId) {
-        query += ` WHERE r.patientId = ?`;
+        conditions.push(`r.patientId = ?`);
         params.push(patientId);
+    } else if (nurseId) {
+        conditions.push(`(r.status = 'paid' OR r.nurseId = ?)`);
+        params.push(nurseId);
+    }
+
+    if (conditions.length > 0) {
+        query += ` WHERE ` + conditions.join(' AND ');
     }
 
     db.all(query, params, (err, rows) => {
