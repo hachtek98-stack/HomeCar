@@ -16,10 +16,8 @@ export default function PatientDashboard() {
   const { user, requests, logout } = useContext(AppContext);
   const navigation = useNavigation();
 
-  // Filter requests for the current patient
-  const patientRequests = useMemo(() => {
-    return requests.filter(req => req.patientId === user?.id);
-  }, [requests, user?.id]);
+  // Requests are already filtered by the backend based on patientId
+  const patientRequests = requests;
 
   const renderItem = useCallback(({ item }) => (
     <View style={styles.card}>
