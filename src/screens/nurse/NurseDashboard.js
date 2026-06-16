@@ -7,10 +7,8 @@ export default function NurseDashboard() {
   const { user, requests, logout } = useContext(AppContext);
   const navigation = useNavigation();
 
-  // Nurses only see requests that are 'paid' (ready to be picked up) or assigned to them
-  const availableRequests = useMemo(() => {
-    return requests.filter(req => req.status === 'paid' || (req.status === 'confirmed' && req.nurseId === user?.id));
-  }, [requests, user?.id]);
+  // Requests are already filtered by the backend based on nurseId
+  const availableRequests = requests;
 
   const renderItem = useCallback(({ item }) => (
     <TouchableOpacity
