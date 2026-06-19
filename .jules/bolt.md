@@ -1,3 +1,6 @@
 ## 2026-05-23 - [FlatList Performance Optimization]
 **Learning:** In React Native, inline array operations (like `.filter()`) passed to a `FlatList`'s `data` prop break reference equality and internal `PureComponent` optimizations, causing unnecessary re-renders.
 **Action:** Always wrap derived lists in a `useMemo` hook, `renderItem` functions in `useCallback`, and extract stateless utility functions outside the component scope.
+## 2026-05-23 - [Database Payload Optimization & OR Indexing]
+**Learning:** The database schema stores large base64 strings (like `prescriptionImage`) directly in the `requests` table. Fetching all rows indiscriminately to the client and filtering them there causes massive unnecessary API payloads. Furthermore, when optimizing SQLite database queries with `OR` conditions (e.g., `status = 'paid' OR nurseId = ?`), creating a single composite index is ineffective; individual indices for each column are required to ensure the query planner can utilize them efficiently.
+**Action:** Always use strict database-level filtering (e.g., by `nurseId` or `patientId`) combined with appropriate indices, rather than fetching all rows and filtering them on the client. For OR conditions, create individual indices per column.
