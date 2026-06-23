@@ -16,6 +16,8 @@ export default function NurseDashboard() {
     <TouchableOpacity
       style={styles.card}
       onPress={() => navigation.navigate('RequestDetails', { request: item })}
+      accessibilityRole="button"
+      accessibilityHint="Ouvre les détails de cette demande pour voir l'ordonnance et la localisation"
     >
       <Text style={styles.date}>Demande du {new Date(item.createdAt).toLocaleDateString()}</Text>
       <Text style={styles.status}>
@@ -29,7 +31,11 @@ export default function NurseDashboard() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Espace Infirmier</Text>
-        <TouchableOpacity onPress={logout}>
+        <TouchableOpacity
+          onPress={logout}
+          accessibilityRole="button"
+          accessibilityHint="Ferme votre session actuelle et retourne à l'écran de connexion"
+        >
           <Text style={styles.logout}>Déconnexion</Text>
         </TouchableOpacity>
       </View>
