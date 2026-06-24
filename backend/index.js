@@ -116,9 +116,14 @@ app.get('/api/requests', (req, res) => {
     `;
     let params = [];
 
+    const nurseId = req.query.nurseId;
+
     if (patientId) {
         query += ` WHERE r.patientId = ?`;
         params.push(patientId);
+    } else if (nurseId) {
+        query += ` WHERE r.status = 'paid' OR r.nurseId = ?`;
+        params.push(nurseId);
     }
 
     db.all(query, params, (err, rows) => {
