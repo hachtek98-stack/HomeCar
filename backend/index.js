@@ -108,17 +108,26 @@ app.post('/api/requests', (req, res) => {
 // 3. Get Requests (Different filters based on user role handled by client or server)
 app.get('/api/requests', (req, res) => {
     const patientId = req.query.patientId;
+    const nurseId = req.query.nurseId;
+
+    if (!patientId && !nurseId) {
+        return res.status(400).json({ error: 'patientId or nurseId is required' });
+    }
 
     let query = `
-        SELECT r.*, CASE WHEN r.status = 'confirmed' THEN u.phone ELSE NULL END as patientPhone
+        SELECT r.*, CASE WHEN r.status = 'confirmed' AND r.nurseId = ? THEN u.phone ELSE NULL END as patientPhone
         FROM requests r
         JOIN users u ON r.patientId = u.id
     `;
-    let params = [];
+    // We pass nurseId for the CASE statement (it can be undefined if patientId is used)
+    let params = [nurseId];
 
     if (patientId) {
         query += ` WHERE r.patientId = ?`;
         params.push(patientId);
+    } else if (nurseId) {
+        query += ` WHERE r.status = 'paid' OR r.nurseId = ?`;
+        params.push(nurseId);
     }
 
     db.all(query, params, (err, rows) => {
