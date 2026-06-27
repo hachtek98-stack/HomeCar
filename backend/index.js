@@ -76,10 +76,15 @@ app.post('/api/login', (req, res) => {
 // 1.5 Update Push Token
 app.post('/api/users/:id/token', (req, res) => {
     const { id } = req.params;
-    const { pushToken } = req.body;
+    const { pushToken, phone } = req.body;
 
-    db.run(`UPDATE users SET pushToken = ? WHERE id = ?`, [pushToken, id], function(err) {
+    if (!phone) {
+        return res.status(400).json({ error: 'phone is required for verification' });
+    }
+
+    db.run(`UPDATE users SET pushToken = ? WHERE id = ? AND phone = ?`, [pushToken, id, phone], function(err) {
         if (err) return res.status(500).json({ error: err.message });
+        if (this.changes === 0) return res.status(404).json({ error: 'User not found or phone mismatch' });
         res.json({ success: true });
     });
 });
@@ -132,8 +137,8 @@ app.put('/api/requests/:id/pay', (req, res) => {
     const { id } = req.params;
     const { paymentPhone } = req.body;
 
-    if (!paymentPhone) {
-        return res.status(400).json({ error: 'paymentPhone is required' });
+    if (!paymentPhone || typeof paymentPhone !== 'string' || !/^\d{8,15}$/.test(paymentPhone.trim())) {
+        return res.status(400).json({ error: 'paymentPhone is required and must be a valid phone number (8-15 digits)' });
     }
 
     db.run(
@@ -161,8 +166,8 @@ app.put('/api/requests/:id/accept', (req, res) => {
     const { id } = req.params;
     const { nurseId } = req.body;
 
-    if (!nurseId) {
-        return res.status(400).json({ error: 'nurseId is required' });
+    if (!nurseId || isNaN(parseInt(nurseId))) {
+        return res.status(400).json({ error: 'nurseId is required and must be a valid ID' });
     }
 
     db.run(
