@@ -50,6 +50,11 @@ app.post('/api/login', (req, res) => {
         return res.status(400).json({ error: 'Phone and role are required' });
     }
 
+    // Security: Input validation
+    if (!/^\d{8,15}$/.test(phone)) {
+        return res.status(400).json({ error: 'Invalid phone format' });
+    }
+
     // Try to find the user
     db.get(`SELECT * FROM users WHERE phone = ? AND role = ?`, [phone, role], (err, row) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -136,6 +141,11 @@ app.put('/api/requests/:id/pay', (req, res) => {
         return res.status(400).json({ error: 'paymentPhone is required' });
     }
 
+    // Security: Input validation
+    if (!/^\d{8,15}$/.test(paymentPhone)) {
+        return res.status(400).json({ error: 'Invalid paymentPhone format' });
+    }
+
     db.run(
         `UPDATE requests SET status = 'paid', paymentPhone = ? WHERE id = ? AND status = 'pending'`,
         [paymentPhone, id],
@@ -163,6 +173,11 @@ app.put('/api/requests/:id/accept', (req, res) => {
 
     if (!nurseId) {
         return res.status(400).json({ error: 'nurseId is required' });
+    }
+
+    // Security: Input validation
+    if (!/^\d+$/.test(nurseId)) {
+        return res.status(400).json({ error: 'nurseId must be a number' });
     }
 
     db.run(
