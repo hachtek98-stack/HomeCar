@@ -40,12 +40,16 @@ export default function PaymentScreen() {
         Entrez votre numéro D-Money ou Waafi pour régler les frais de déplacement de l'infirmier.
       </Text>
 
+      <Text style={styles.label} nativeID="paymentPhoneLabel">
+        Numéro de téléphone <Text style={styles.required}>*</Text>
+      </Text>
       <TextInput
         style={styles.input}
         placeholder="Numéro de téléphone (ex: 77...)"
         value={phoneNumber}
         onChangeText={setPhoneNumber}
         keyboardType="phone-pad"
+        accessibilityLabelledBy="paymentPhoneLabel"
       />
 
       <Button
@@ -58,6 +62,15 @@ export default function PaymentScreen() {
 }
 
 const styles = StyleSheet.create({
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
+    marginBottom: 8,
+    color: '#333',
+  },
+  required: {
+    color: '#f44336',
+  },
   container: {
     flex: 1,
     padding: 20,
