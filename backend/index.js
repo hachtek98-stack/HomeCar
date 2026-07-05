@@ -76,10 +76,15 @@ app.post('/api/login', (req, res) => {
 // 1.5 Update Push Token
 app.post('/api/users/:id/token', (req, res) => {
     const { id } = req.params;
-    const { pushToken } = req.body;
+    const { pushToken, phone } = req.body;
 
-    db.run(`UPDATE users SET pushToken = ? WHERE id = ?`, [pushToken, id], function(err) {
+    if (!phone || !/^\d{8,15}$/.test(phone) || !/^\d+$/.test(id)) {
+        return res.status(400).json({ error: 'Invalid phone or ID' });
+    }
+
+    db.run(`UPDATE users SET pushToken = ? WHERE id = ? AND phone = ?`, [pushToken, id, phone], function(err) {
         if (err) return res.status(500).json({ error: err.message });
+        if (this.changes === 0) return res.status(404).json({ error: 'User not found or authorization failed' });
         res.json({ success: true });
     });
 });
