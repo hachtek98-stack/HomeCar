@@ -76,10 +76,16 @@ app.post('/api/login', (req, res) => {
 // 1.5 Update Push Token
 app.post('/api/users/:id/token', (req, res) => {
     const { id } = req.params;
-    const { pushToken } = req.body;
+    const { pushToken, phone } = req.body;
 
-    db.run(`UPDATE users SET pushToken = ? WHERE id = ?`, [pushToken, id], function(err) {
-        if (err) return res.status(500).json({ error: err.message });
+    if (!phone) {
+        return res.status(400).json({ error: 'Phone verification is required' });
+    }
+
+    // Security: Require phone number as secondary verification to prevent IDOR
+    db.run(`UPDATE users SET pushToken = ? WHERE id = ? AND phone = ?`, [pushToken, id, phone], function(err) {
+        if (err) return res.status(500).json({ error: 'An error occurred updating the token' });
+        if (this.changes === 0) return res.status(403).json({ error: 'Unauthorized or user not found' });
         res.json({ success: true });
     });
 });
