@@ -40,7 +40,7 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  const registerForPushNotificationsAsync = async (userId) => {
+  const registerForPushNotificationsAsync = async (userObj) => {
     let token;
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
@@ -67,10 +67,10 @@ export const AppProvider = ({ children }) => {
         token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 
         // Send token to backend
-        await fetch(`${API_URL}/users/${userId}/token`, {
+        await fetch(`${API_URL}/users/${userObj.id}/token`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pushToken: token })
+          body: JSON.stringify({ pushToken: token, phone: userObj.phone })
         });
       } catch (e) {
         console.error("Push token error", e);
@@ -92,7 +92,7 @@ export const AppProvider = ({ children }) => {
       if (response.ok) {
         setUser(data);
         fetchRequests(data); // Initial fetch on login
-        registerForPushNotificationsAsync(data.id); // Register push token
+        registerForPushNotificationsAsync(data); // Register push token
       } else {
         alert(data.error);
       }
